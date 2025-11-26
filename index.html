@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prepe - Muscular System (Anatomy One Shot)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Added Noto Sans Devanagari for better Hindi support -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Required libraries for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif; /* Updated font stack */
+            background: linear-gradient(135deg, #f5f7fa 0%, #dbe7ff 100%);
+        }
+        .scroll-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            gap: 2.5rem; /* 40px */
+            padding: 2.5rem 0;
+            width: 100%;
+            min-height: 100vh;
+            scrollbar-width: none;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+        .slide {
+            flex-shrink: 0;
+            width: 95%; 
+            max-width: 1080px;
+            height: auto;
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            color: #1a202c;
+            position: relative;
+            box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.15);
+            border-radius: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            padding: 1.5rem; /* 24px */
+            display: flex;
+            flex-direction: column;
+            background-image: url('data:image/svg+xml;utf8,<svg width="350" height="200" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="50%" font-size="50" font-weight="bold" font-family="Poppins, sans-serif" fill="rgba(0,0,0,0.04)" text-anchor="middle" dominant-baseline="middle" transform="rotate(-30 175 100)">Prepe</text></svg>');
+        }
+        @media (min-width: 640px) {
+            .slide {
+                padding: 2.8125rem; /* 45px */
+            }
+        }
+        .brand-logo {
+            position: absolute;
+            top: 1.5rem; /* 24px */
+            left: 1.5rem; /* 24px */
+            font-size: 2rem; /* 32px */
+            font-weight: 700;
+            color: #f97316;
+            z-index: 1;
+        }
+        @media (min-width: 640px) {
+           .brand-logo {
+                top: 2.8125rem; /* 45px */
+                left: 2.8125rem; /* 45px */
+                font-size: 2.125rem; /* 34px */
+           }
+        }
+        #download-pdf-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-image: linear-gradient(to right, #1d4ed8 0%, #3b82f6 51%, #1d4ed8 100%);
+            background-size: 200% auto;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease-in-out;
+            z-index: 100;
+            border: none;
+        }
+        @media (min-width: 640px) {
+            #download-pdf-btn {
+                bottom: 30px;
+                right: 30px;
+                padding: 15px 30px;
+                font-size: 1.125rem;
+            }
+        }
+        #download-pdf-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 28px rgba(59, 130, 246, 0.5);
+            background-position: right center;
+        }
+        #loader-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); display: none; justify-content: center;
+            align-items: center; z-index: 1000; color: white; font-size: 24px;
+            font-weight: 600; backdrop-filter: blur(5px);
+        }
+        .slide-title {
+            font-size: 2rem; /* 32px */
+            font-weight: 700; text-align: center; margin-top: 4rem;
+            margin-bottom: 2rem; color: #1a202c; letter-spacing: -1.5px;
+            position: relative; z-index: 1;
+        }
+        @media (min-width: 640px) {
+            .slide-title {
+                font-size: 2.875rem; /* 46px */
+                margin-top: 3.75rem; /* 60px */
+                margin-bottom: 1.875rem; /* 30px */
+            }
+        }
+        .card {
+             background-color: rgba(255, 255, 255, 0.85);
+             border-radius: 22px; padding: 1.25rem;
+             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+             border: 1px solid rgba(255, 255, 255, 0.5);
+             display: flex; flex-direction: column;
+             transition: all 0.3s ease-in-out;
+             position: relative; z-index: 1;
+        }
+        .card:not(.mind-map-card):hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .card-title {
+             font-size: 1.125rem; /* 18px */
+             font-weight: 700; margin-bottom: 0.75rem;
+             padding-bottom: 0.625rem; border-bottom: 1px solid rgba(0,0,0,0.07);
+             display: flex; align-items: center;
+        }
+        @media (min-width: 640px) {
+            .card-title { font-size: 1.25rem; /* 20px */ }
+        }
+        .card-title .icon {
+            margin-right: 0.75rem; font-size: 1.25rem; width: 36px; height: 36px;
+            display: grid; place-items: center; border-radius: 50%;
+            background-color: var(--icon-bg, #fef2e5); color: var(--icon-color, #f97316);
+        }
+        .card-content {
+            font-size: 0.9375rem; /* 15px */
+            line-height: 1.75; flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="loader-overlay">
+        <span><i class="fa-solid fa-spinner fa-spin mr-3"></i>Generating PDF...</span>
+    </div>
+
+    <div class="scroll-container">
+        <!-- Slide 1 -->
+        <div id="slide1" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">💪 Muscular System: DMLT 1st Year</h1>
+            <!-- Desktop Mindmap Layout -->
+            <div class="hidden md:flex flex-grow items-center justify-center">
+                <div class="w-full h-full relative flex items-center justify-center" style="min-height: 700px;">
+                    <svg class="absolute top-0 left-0 w-full h-full z-10" viewbox="0 0 990 990">
+                        <defs><linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#fdbf72;stop-opacity:1" /><stop offset="100%" style="stop-color:#f97316;stop-opacity:1" /></linearGradient></defs>
+                        <line x1="495" y1="495" x2="215" y2="280" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="775" y2="280" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="111" y2="495" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="879" y2="495" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="215" y2="710" stroke="url(#lineGrad)" stroke-width="2.5" /><line x1="495" y1="495" x2="775" y2="710" stroke="url(#lineGrad)" stroke-width="2.5" />
+                    </svg>
+                    <div class="absolute w-72 h-72 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex flex-col items-center justify-center text-white shadow-2xl z-20"><h2 class="text-4xl font-bold">Muscular</h2><p class="text-2xl font-semibold">System</p></div>
+                    <div class="card mind-map-card absolute w-64 text-center transform -translate-x-[22rem] -translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #c2410c; --icon-bg: #fff7ed;"><i class="fa-solid fa-person-running icon"></i> Overview (परिचय)</h3><ul class="text-xs list-disc list-inside text-left"><li>Origin: Mesoderm Layer से</li><li>Count: 600+ Muscles (शरीर में)</li><li>Weight: 40-50% कुल वजन का</li><li>Types: Skeletal, Smooth, Cardiac</li></ul></div>
+                    <div class="card mind-map-card absolute w-64 text-center transform translate-x-[22rem] -translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #4b5563; --icon-bg: #f3f4f6;"><i class="fa-solid fa-bolt icon"></i> Functions (कार्य)</h3><ul class="text-xs list-disc list-inside text-left"><li>Locomotion & Movement (चलना)</li><li>Posture (शरीर का संतुलन)</li><li>Thermogenesis (गर्मी पैदा करना)</li><li>Protection (अंगों की सुरक्षा)</li></ul></div>
+                    <div class="card mind-map-card absolute w-64 text-center transform -translate-x-96 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #2563eb; --icon-bg: #eff6ff;"><i class="fa-solid fa-bone icon"></i> Skeletal Muscle</h3><ul class="text-xs list-disc list-inside text-left"><li>Voluntary (ऐच्छिक)</li><li>Striated (धारियाँ होती हैं)</li><li>Multinucleated (कई केंद्रक)</li><li>Ex: Biceps, Triceps, Quads</li></ul></div>
+                    <div class="card mind-map-card absolute w-64 text-center transform translate-x-96 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #16a34a; --icon-bg: #f0fdf4;"><i class="fa-solid fa-leaf icon"></i> Smooth Muscle</h3><ul class="text-xs list-disc list-inside text-left"><li>Involuntary (अनैच्छिक)</li><li>Non-striated (धारियाँ नहीं)</li><li>Spindle shape (तुर्क आकार)</li><li>Ex: Stomach, Intestine (आंत)</li></ul></div>
+                    <div class="card mind-map-card absolute w-64 text-center transform -translate-x-[22rem] translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #be123c; --icon-bg: #ffe4e6;"><i class="fa-solid fa-heart-pulse icon"></i> Cardiac Muscle</h3><ul class="text-xs list-disc list-inside text-left"><li>Involuntary + Striated</li><li>Intercalated Discs (जंक्शन)</li><li>Branched fibers (शाखाएँ)</li><li>Ex: केवल Heart Walls में</li></ul></div>
+                    <div class="card mind-map-card absolute w-64 text-center transform translate-x-[22rem] translate-y-52 z-30"><h3 class="card-title justify-center text-base" style="--icon-color: #ca8a04; --icon-bg: #fefce8;"><i class="fa-solid fa-microscope icon"></i> Properties (गुण)</h3><ul class="text-xs list-disc list-inside text-left"><li>Excitability (उत्तेजना)</li><li>Contractility (सिकुड़ना)</li><li>Extensibility (खिंचाव)</li><li>Elasticity (लचीलापन)</li></ul></div>
+                </div>
+            </div>
+             <!-- Mobile Vertical Layout -->
+            <div class="md:hidden flex flex-col items-center gap-4">
+                <div class="w-60 h-60 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex flex-col items-center justify-center text-white shadow-2xl mb-4"><h2 class="text-3xl font-bold">Muscular</h2><p class="text-xl font-semibold">System</p></div>
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="card"><h3 class="card-title" style="--icon-color: #c2410c; --icon-bg: #fff7ed;"><i class="fa-solid fa-person-running icon"></i> Overview (परिचय)</h3><ul class="text-sm list-disc list-inside text-left"><li>Origin: Mesoderm Layer से</li><li>Count: 600+ Muscles (शरीर में)</li><li>Types: Skeletal, Smooth, Cardiac</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #4b5563; --icon-bg: #f3f4f6;"><i class="fa-solid fa-bolt icon"></i> Functions (कार्य)</h3><ul class="text-sm list-disc list-inside text-left"><li>Movement & Locomotion (चलना)</li><li>Heat Production (गर्मी)</li><li>Posture (शरीर का संतुलन)</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #2563eb; --icon-bg: #eff6ff;"><i class="fa-solid fa-bone icon"></i> Skeletal Muscle</h3><ul class="text-sm list-disc list-inside text-left"><li>Voluntary (ऐच्छिक) & Striated</li><li>Attached to Bones (हड्डी से जुड़ी)</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #16a34a; --icon-bg: #f0fdf4;"><i class="fa-solid fa-leaf icon"></i> Smooth Muscle</h3><ul class="text-sm list-disc list-inside text-left"><li>Involuntary & Unstriated</li><li>Visceral Organs (जैसे आंत)</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #be123c; --icon-bg: #ffe4e6;"><i class="fa-solid fa-heart-pulse icon"></i> Cardiac Muscle</h3><ul class="text-sm list-disc list-inside text-left"><li>Involuntary & Striated</li><li>Found in Heart only (हृदय)</li></ul></div>
+                    <div class="card"><h3 class="card-title" style="--icon-color: #ca8a04; --icon-bg: #fefce8;"><i class="fa-solid fa-microscope icon"></i> Properties (गुण)</h3><ul class="text-sm list-disc list-inside text-left"><li>Excitability, Contractility</li><li>Elasticity, Extensibility</li></ul></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div id="slide2" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">📊 Comparative & Structure</h1>
+            <div class="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="card lg:col-span-3 p-4 md:p-6">
+                    <h3 class="card-title text-gray-700 m-0 pb-4 text-center md:text-left" style="border:none;"><i class="fa-solid fa-ruler-horizontal icon"></i> Muscle Characteristics (तुलना)</h3>
+                    <div class="w-full flex-grow space-y-3.5 text-sm font-semibold flex flex-col justify-center">
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-20 md:w-28 text-right font-bold text-xs md:text-sm">Skeletal</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-red-400 to-red-500" style="width: 100%;"></div></div><span class="w-24 text-left font-bold text-xs md:text-sm">Voluntary/तेज़</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-20 md:w-28 text-right font-bold text-xs md:text-sm">Cardiac</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-cyan-400 to-cyan-500" style="width: 80%;"></div></div><span class="w-24 text-left font-bold text-xs md:text-sm">Auto-Rhythm</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-20 md:w-28 text-right font-bold text-xs md:text-sm">Smooth</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-green-400 to-green-500" style="width: 40%;"></div></div><span class="w-24 text-left font-bold text-xs md:text-sm">Slow/धीमी</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-20 md:w-28 text-right font-bold text-xs md:text-sm">Fatigue</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-purple-400 to-purple-500" style="width: 90%;"></div></div><span class="w-24 text-left font-bold text-xs md:text-sm">Easily (Skel)</span></div>
+                        <div class="flex items-center gap-2 md:gap-4"><span class="w-20 md:w-28 text-right font-bold text-xs md:text-sm">Nuclei</span><div class="h-5 flex-grow bg-gray-200 rounded-full"><div class="h-5 rounded-full bg-gradient-to-r from-indigo-400 to-indigo-500" style="width: 95%;"></div></div><span class="w-24 text-left font-bold text-xs md:text-sm">Multi (Skel)</span></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:col-span-3 gap-6">
+                    <div class="card sm:col-span-2 lg:col-span-1"><h3 class="card-title" style="--icon-color: #1e40af; --icon-bg: #dbeafe;"><i class="fa-solid fa-layer-group icon"></i> Gross Anatomy</h3><ul class="card-content text-sm space-y-3 pl-2"><li><strong>Epimysium:</strong> पूरी Muscle को ढकता है</li><li><strong>Perimysium:</strong> Fascicle (बंडल) को ढकता है</li><li><strong>Endomysium:</strong> एक fiber को ढकता है</li><li><strong>Tendon:</strong> Muscle को Bone से जोड़ता है</li><li><strong>Ligament:</strong> Bone को Bone से जोड़ता है</li></ul></div>
+                    <div class="card sm:col-span-2 lg:col-span-1"><h3 class="card-title" style="--icon-color: #166534; --icon-bg: #dcfce7;"><i class="fa-solid fa-dna icon"></i> Microscopic Structure</h3><ul class="card-content text-sm space-y-3 pl-2"><li><strong>Sarcolemma:</strong> Muscle cell की झिल्ली</li><li><strong>Sarcoplasm:</strong> Cytoplasm (Myoglobin के साथ)</li><li><strong>SR:</strong> Calcium (Ca++) का भंडार</li><li><strong>T-Tubules:</strong> Impulse अंदर ले जाते हैं</li><li><strong>Myofibrils:</strong> सिकुड़ने वाली छड़ें</li></ul></div>
+                    <div class="card sm:col-span-2 lg:col-span-1"><h3 class="card-title" style="--icon-color: #0ea5e9; --icon-bg: #e0f2fe;"><i class="fa-solid fa-dumbbell icon"></i> Sarcomere (Unit)</h3><div class="card-content space-y-3 text-xs pt-2"><div><h4 class="font-bold text-blue-700">Contractile Proteins</h4><p class="mt-1">Actin (पतला) & Myosin (मोटा)</p></div><div><h4 class="font-bold text-cyan-700">Regulatory Proteins</h4><p class="mt-1">Troponin & Tropomyosin (Masks sites)</p></div><div><h4 class="font-bold text-red-700">Bands (Stripes)</h4><p class="mt-1">A-Band (गहरा), I-Band (हल्का), Z-Line</p></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div id="slide3" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">⚙️ Physiology of Contraction</h1>
+            <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card md:row-span-2"><h3 class="card-title" style="--icon-color: #2563eb; --icon-bg: #dbeafe;"><i class="fa-solid fa-gears icon"></i> Sliding Filament Mechanism</h3><div class="card-content flex flex-col justify-around text-sm gap-4"><div class="border-b-2 border-dashed border-gray-200 pb-3"><h4 class="font-bold text-lg text-blue-800 flex items-center"><i class="fa-solid fa-bolt text-2xl w-8 mr-2"></i> 1. Excitation (उत्तेजना)</h4><ul class="mt-2 list-disc list-inside text-left px-2 md:px-4 space-y-1"><li>Nerve impulse NMJ तक पहुँचता है</li><li><strong>Acetylcholine (ACh)</strong> release होता है</li><li>Action Potential (Sarcolemma में)</li><li>Ca++ release होता है SR से</li></ul></div><div class="py-3 border-b-2 border-dashed border-gray-200"><h4 class="font-bold text-lg text-green-800 flex items-center"><i class="fa-solid fa-compress-arrows-alt text-2xl w-8 mr-2"></i> 2. Contraction (संकुचन)</h4><ul class="mt-2 list-disc list-inside text-left px-2 md:px-4 space-y-1"><li>Ca++ जुड़ता है <strong>Troponin</strong> से</li><li>Tropomyosin हट जाता है (Unmasking)</li><li>Myosin head जुड़ता है (Cross-bridge)</li><li><strong>Power Stroke:</strong> Actin अंदर खींचा जाता है</li></ul></div><div class="pt-3"><h4 class="font-bold text-lg text-yellow-800 flex items-center"><i class="fa-solid fa-rotate-left text-2xl w-8 mr-2"></i> 3. Relaxation (शिथिलन)</h4><ul class="mt-2 list-disc list-inside text-left px-2 md:px-4 space-y-1"><li>Nerve signal बंद हो जाता है</li><li>Ca++ वापस SR में पंप (ATP चाहिए)</li><li>Filaments वापस स्लाइड करते हैं</li><li>Muscle resting length पर आती है</li></ul></div></div></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #ea580c; --icon-bg: #fff7ed;"><i class="fa-solid fa-battery-full icon"></i> Energy Sources</h3><ul class="card-content text-sm space-y-2 pl-2"><li><i class="fa-solid fa-check text-orange-500 w-5"></i> <strong>ATP:</strong> तुरंत ऊर्जा स्रोत</li><li><i class="fa-solid fa-check text-orange-500 w-5"></i> <strong>Creatine Phosphate:</strong> Quick recharge</li><li><i class="fa-solid fa-check text-orange-500 w-5"></i> <strong>Glycogen:</strong> जमा हुआ ग्लूकोज ईंधन</li><li><i class="fa-solid fa-check text-orange-500 w-5"></i> <strong>Aerobic Resp:</strong> लंबी अवधि (O2 चाहिए)</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #16a34a; --icon-bg: #f0fdf4;"><i class="fa-solid fa-triangle-exclamation icon"></i> Muscle Fatigue (थकान)</h3><ul class="card-content text-sm space-y-2 pl-2"><li><i class="fa-solid fa-circle-exclamation text-red-500 w-5"></i> Lactic Acid का जमा होना</li><li><i class="fa-solid fa-circle-exclamation text-red-500 w-5"></i> Glycogen/ATP की कमी</li><li><i class="fa-solid fa-circle-exclamation text-red-500 w-5"></i> Oxygen Debt (ऑक्सीजन उधारी)</li><li><i class="fa-solid fa-circle-exclamation text-red-500 w-5"></i> Solution: आराम & गहरी सांस</li></ul></div>
+            </div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div id="slide4" class="slide">
+            <div class="brand-logo">Prepe</div>
+            <h1 class="slide-title">⚡ Final Revision: Mega Matrix</h1>
+            <div class="flex-grow w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                <div class="card"><h3 class="card-title"><i class="fa-solid fa-book-medical icon"></i> Clinical Terms</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Tetany:</strong> Low Ca++, ऐंठन (Spasms)</li><li><strong>Myasthenia Gravis:</strong> Autoimmune (NMJ पर)</li><li><strong>Dystrophy:</strong> Genetic (मांसपेशी पतन)</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #1d4ed8; --icon-bg: #e0e7ff;"><i class="fa-solid fa-play icon"></i> Contraction Types</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Isotonic:</strong> Tension same, लंबाई बदलती है</li><li><strong>Isometric:</strong> लंबाई same, Tension बढ़ता है</li><li><strong>Twitch:</strong> एकल संकुचन (Single jerk)</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #15803d; --icon-bg: #d1fae5;"><i class="fa-solid fa-network-wired icon"></i> Motor Unit</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Def:</strong> 1 Motor Neuron + सभी fibers</li><li><strong>Role:</strong> "All or None" नियम का आधार</li><li><strong>Tone:</strong> हल्का संकुचन (Rest में)</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #be123c; --icon-bg: #ffe4e6;"><i class="fa-solid fa-syringe icon"></i> Clinical Sites</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Deltoid:</strong> IM Injection (कंधा)</li><li><strong>Gluteus:</strong> IM Injection (कूल्हा)</li><li><strong>Diaphragm:</strong> सांस लेने की मुख्य पेशी</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #701a75; --icon-bg: #f3e8ff;"><i class="fa-solid fa-clipboard-question icon"></i> Viva FAQ</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li><strong>Ca++ Source?</strong> Sarcoplasmic Reticulum</li><li><strong>Functional Unit?</strong> Sarcomere</li><li><strong>Neurotransmitter?</strong> Acetylcholine</li></ul></div>
+                <div class="card"><h3 class="card-title" style="--icon-color: #b45309; --icon-bg: #fef3c7;"><i class="fa-solid fa-ban icon"></i> Common Mistakes</h3><ul class="card-content text-sm list-disc list-inside space-y-2.5 pl-2"><li>Tendon: Muscle-Bone (Bone-Bone नहीं)</li><li>Smooth muscle: Striations नहीं होतीं</li><li>Cardiac: Involuntary (Voluntary नहीं)</li></ul></div>
+                <div class="card sm:col-span-2 lg:col-span-3"><h3 class="card-title text-gray-700" style="--icon-color: #4b5563; --icon-bg: #e5e7eb;"><i class="fa-solid fa-list-check icon"></i> Exam Checklist</h3><ul class="card-content text-sm list-disc list-inside grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2.5 pl-2"><li>Muscle Types (Table)</li><li>Sarcomere Diagram</li><li>Sliding Filament Steps</li><li>NMJ Diagram</li><li>Energy Sources</li><li>Fatigue Causes</li></ul></div>
+            </div>
+        </div>
+
+        <!-- Follow Up Section -->
+        <div class="slide">
+             <div class="flex flex-col h-full justify-center items-center text-center p-6 md:p-12 bg-gradient-to-br from-gray-50 to-blue-100">
+                <p class="text-xl md:text-2xl font-semibold text-blue-600 mb-2 md:mb-4">Welcome to Prepe</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-3 md:mb-5"> अपनी तैयारी को नई उड़ान दें!</h2>
+                <p class="text-base md:text-lg text-gray-600 mb-8 md:mb-12">हमारे अन्य बेहतरीन कोर्सेस भी देखें।</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-8 md:mb-12 w-full max-w-4xl">
+                    <a href="https://offer.prepeai.in" target="_blank" class="block bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+                        <i class="fa-solid fa-tags text-4xl text-green-500 mb-3"></i>
+                        <h3 class="font-bold text-lg text-green-800">FLAT 50% OFF</h3>
+                        <p class="text-sm text-gray-500 mt-1">Limited Time Offer</p>
+                    </a>
+                    <a href="https://shop.prepeai.in" target="_blank" class="block bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+                        <i class="fa-solid fa-layer-group text-4xl text-teal-500 mb-3"></i>
+                        <h3 class="font-bold text-lg text-teal-800">Explore More Courses</h3>
+                        <p class="text-sm text-gray-500 mt-1">Expand Your Knowledge</p>
+                    </a>
+                    <a href="https://instagram.com/prepe.ai" target="_blank" class="block bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 ease-in-out">
+                        <i class="fab fa-instagram text-4xl text-pink-500 mb-3"></i>
+                        <h3 class="font-bold text-lg text-pink-800">Follow on Instagram</h3>
+                        <p class="text-sm text-gray-500 mt-1">@prepe.ai</p>
+                    </a>
+                </div>
+                <div class="border-t-2 border-dashed border-gray-300 pt-8 md:pt-10 w-full max-w-4xl">
+                    <a href="https://www.prepeai.in" target="_blank" class="inline-block bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold text-lg md:text-xl py-3 px-8 md:py-4 md:px-10 rounded-full shadow-lg hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-globe mr-2"></i> Visit Our Website
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button id="download-pdf-btn">
+        <i class="fa-solid fa-file-pdf mr-2"></i> Download PDF
+    </button>
+
+    <script>
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const loaderOverlay = document.getElementById('loader-overlay');
+
+        downloadPdfBtn.addEventListener('click', async () => {
+            loaderOverlay.style.display = 'flex';
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'px',
+                format: [1080, 1080]
+            });
+
+            const slides = document.querySelectorAll('.slide');
+            
+            for (let i = 0; i < slides.length; i++) {
+                const slide = slides[i];
+                
+                const canvas = await html2canvas(slide, {
+                    width: 1080,
+                    height: 1080,
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: null, 
+                    logging: false,
+                });
+                
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = canvas.width;
+                finalCanvas.height = canvas.height;
+                const ctx = finalCanvas.getContext('2d');
+                
+                const gradient = ctx.createLinearGradient(0, 0, finalCanvas.width, finalCanvas.height);
+                gradient.addColorStop(0, '#f5f7fa');
+                gradient.addColorStop(1, '#dbe7ff');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+                
+                ctx.drawImage(canvas, 0, 0);
+
+                const imgData = finalCanvas.toDataURL('image/jpeg', 0.9);
+
+                if (i > 0) {
+                    doc.addPage([1080, 1080], 'portrait');
+                }
+                
+                doc.addImage(imgData, 'JPEG', 0, 0, 1080, 1080);
+
+                const links = slide.querySelectorAll('a[href]');
+                if (links.length > 0) {
+                    const originalWidth = slide.offsetWidth;
+                     links.forEach(link => {
+                        const rect = link.getBoundingClientRect();
+                        const slideRect = slide.getBoundingClientRect();
+                        
+                        // Scale factor to convert screen pixels to PDF points
+                        const scaleX = 1080 / slide.offsetWidth;
+                        
+                        // We need the bounding box relative to the slide
+                        const x = rect.left - slideRect.left;
+                        const y = rect.top - slideRect.top;
+                        
+                        doc.link(x * scaleX, y * scaleX, rect.width * scaleX, rect.height * scaleX, { url: link.href });
+                    });
+                }
+            }
+
+            doc.save('Prepe-Muscular-System.pdf');
+            loaderOverlay.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
